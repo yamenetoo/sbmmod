@@ -1,0 +1,93 @@
+{
+ "project": "statpipe",
+ "cores": 2,
+ "n_tasks": 6,
+ "tasks": [
+  {
+   "name": "ds",
+   "deps": [],
+   "seconds": 0.003,
+   "files": [
+    "src/data.h"
+   ]
+  },
+  {
+   "name": "beta",
+   "deps": [
+    "ds"
+   ],
+   "seconds": 0.001,
+   "files": [
+    "src/ols.h"
+   ]
+  },
+  {
+   "name": "se",
+   "deps": [
+    "ds"
+   ],
+   "seconds": 3.7183,
+   "files": [
+    "src/bootrun.h"
+   ]
+  },
+  {
+   "name": "post",
+   "deps": [
+    "ds"
+   ],
+   "seconds": 2.5806,
+   "files": [
+    "src/mcmcrun.h"
+   ]
+  },
+  {
+   "name": "cv",
+   "deps": [
+    "ds"
+   ],
+   "seconds": 0.9384,
+   "files": [
+    "src/cvrun.h"
+   ]
+  },
+  {
+   "name": "stmt5",
+   "deps": [
+    "beta",
+    "se",
+    "post",
+    "cv"
+   ],
+   "seconds": 0.0,
+   "files": [
+    "src/report.h"
+   ]
+  }
+ ],
+ "predicted": {
+  "work": 7.241359,
+  "span": 3.721301,
+  "bound_infinite": 1.9459213323512397,
+  "bound_cores": 1.9459213323512397,
+  "cores": 2
+ },
+ "seq_median": 6.804856777191162,
+ "par_median": 3.8809995651245117,
+ "seq_runs": [
+  6.942208528518677,
+  6.764337062835693,
+  7.281275033950806,
+  6.733370542526245,
+  6.804856777191162
+ ],
+ "par_runs": [
+  3.837704658508301,
+  3.7357962131500244,
+  3.9205620288848877,
+  4.157365798950195,
+  3.8809995651245117
+ ],
+ "speedup": 1.7533773614254053,
+ "identical_output": true
+}

@@ -75,6 +75,10 @@ python examples/make_smoke_project.py /tmp/smoke_project
 sbmmod run /tmp/smoke_project --out /tmp/out
 ```
 
+### Colab
+
+`notebooks/sbmmod_smoke_colab.ipynb` runs the whole smoke example on Google Colab (Drive-backed, resumable) and saves tables, figures and the generated CMake to a Drive folder. For a private repo, add a Colab secret `GITHUB_TOKEN`.
+
 ### Outputs
 
 | File | Content |

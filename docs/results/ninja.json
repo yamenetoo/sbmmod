@@ -1,0 +1,29 @@
+{
+  "project": "ninja",
+  "n_components": 46,
+  "K": 6,
+  "stability_ari": 0.16066416476810313,
+  "cohesion": 0.5189873417721519,
+  "speedup_bound": 1.0,
+  "n_hubs": 14,
+  "unresolved_includes": 4,
+  "n_files": 75,
+  "n_sources": 32,
+  "rebuild_sbmmod": {
+    "original": 0.13833333333333334,
+    "partitioned": 0.13125,
+    "n_files": 75,
+    "n_sources": 32,
+    "n_public": 24
+  },
+  "n_dirs": 1,
+  "rebuild_directory": {
+    "original": 0.134765625,
+    "partitioned": 0.134765625,
+    "n_files": 80,
+    "n_sources": 32,
+    "n_public": 0
+  },
+  "rebuild_random_mean": 0.1368611111111111,
+  "rebuild_random_sd": 0.001763615464372223
+}

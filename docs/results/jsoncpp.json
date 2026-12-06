@@ -1,0 +1,29 @@
+{
+  "project": "jsoncpp",
+  "n_components": 16,
+  "K": 2,
+  "stability_ari": 0.5,
+  "cohesion": 1.0,
+  "speedup_bound": 1.0,
+  "n_hubs": 0,
+  "unresolved_includes": 1,
+  "n_files": 18,
+  "n_sources": 5,
+  "rebuild_sbmmod": {
+    "original": 0.1,
+    "partitioned": 0.1,
+    "n_files": 18,
+    "n_sources": 5,
+    "n_public": 0
+  },
+  "n_dirs": 4,
+  "rebuild_directory": {
+    "original": 0.09,
+    "partitioned": 0.09,
+    "n_files": 20,
+    "n_sources": 5,
+    "n_public": 0
+  },
+  "rebuild_random_mean": 0.10000000000000003,
+  "rebuild_random_sd": 2.7755575615628914e-17
+}

@@ -69,3 +69,14 @@ def test_sources_not_in_real_build_are_dropped(tmp_path):
     assert "guarded" not in open(os.path.join(out, "CMakeLists.txt")).read()
     rep = pipeline.verify(str(p), out)
     assert rep["mod_build"]["ok"]
+
+
+def test_header_and_source_in_different_dirs_form_one_component():
+    from sbmmod.extract.graph import component_ids
+    files = ["include/pkg/emitter.h", "src/emitter.cpp", "include/pkg/node.h", "src/a.cpp", "src/b.cpp",
+             "include/x/dup.h", "include/y/dup.h", "src/dup.cpp"]
+    ids = component_ids(files)
+    assert ids["include/pkg/emitter.h"] == ids["src/emitter.cpp"]      # unambiguous pair -> merged
+    assert ids["include/pkg/node.h"] == "include/pkg/node"             # header only, stays alone
+    assert ids["include/x/dup.h"] != ids["src/dup.cpp"]                # two headers: ambiguous, not merged
+    assert component_ids(files, pair_headers=False)["include/pkg/emitter.h"] == "include/pkg/emitter"

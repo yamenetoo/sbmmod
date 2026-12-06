@@ -51,10 +51,36 @@ def scan_files(root: str, exclude_tests: bool = True):
     return sorted(out)
 
 
-def build_components(root, files):
+def component_ids(files, pair_headers=True):
+    """Map each file to its component id.
+
+    Default id is the path without extension (a.h + a.cpp in the same directory form one component).
+    With ``pair_headers`` a header and a source that share a base name but live in different
+    directories (the usual ``include/<pkg>/x.h`` + ``src/x.cpp`` layout) are also one component,
+    provided the pairing is unambiguous (exactly one header and one source with that base name).
+    """
+    ids = {f: os.path.splitext(f)[0] for f in files}
+    if not pair_headers:
+        return ids
+    by = defaultdict(lambda: ([], []))
+    for f in files:
+        stem, ext = os.path.splitext(os.path.basename(f))
+        ext = ext.lower()
+        if ext in SRC_EXT:
+            by[stem][0].append(f)
+        elif ext in HDR_EXT:
+            by[stem][1].append(f)
+    for stem, (srcs, hdrs) in by.items():
+        if len(srcs) == 1 and len(hdrs) == 1 and ids[srcs[0]] != ids[hdrs[0]]:
+            ids[hdrs[0]] = ids[srcs[0]]
+    return ids
+
+
+def build_components(root, files, ids=None):
     comps = {}
+    ids = ids or component_ids(files)
     for rel in files:
-        cid = os.path.splitext(rel)[0]
+        cid = ids[rel]
         c = comps.setdefault(cid, Component(id=cid))
         c.files.append(rel)
         txt = _read(os.path.join(root, rel))
@@ -142,11 +168,11 @@ def resolve_include(inc, from_rel, root, inc_dirs, file_index):
 
 def build_graph(root: str, use_libclang: bool = False, exclude_main: bool = True,
                 auto_compdb: bool = True, exclude_tests: bool = True,
-                edge_weight: str = "binary") -> DepGraph:
+                edge_weight: str = "binary", pair_headers: bool = True) -> DepGraph:
     root = os.path.abspath(root)
     files = scan_files(root, exclude_tests)
-    comps = build_components(root, files)
-    file_index = {f: os.path.splitext(f)[0] for f in files}
+    comps = build_components(root, files, component_ids(files, pair_headers))
+    file_index = component_ids(files, pair_headers)
     compdb = load_compdb(root)
     compdb_src = "existing" if compdb else None
     if compdb is None and auto_compdb:
@@ -174,10 +200,11 @@ def build_graph(root: str, use_libclang: bool = False, exclude_main: bool = True
                 c.header_only = not any(os.path.splitext(f)[1].lower() in SRC_EXT for f in keep)
         gone = set(not_built)
         files = [f for f in files if f not in gone]
-        file_index = {f: os.path.splitext(f)[0] for f in files}
+        file_index = {f: file_index[f] for f in files}
     report = dict(n_files=len(files), n_components=len(comps), compdb=bool(compdb), compdb_source=compdb_src,
                   unresolved_includes=[], not_built_sources=not_built, generated=[], mains=[], config_dependent=[])
     w = defaultdict(float)
+    file_edges = []
     for rel in files:
         txt = _read(os.path.join(root, rel))
         if re.search(r"^\s*#\s*(if|ifdef|ifndef)\b", txt, re.M):
@@ -187,6 +214,7 @@ def build_graph(root: str, use_libclang: bool = False, exclude_main: bool = True
             if tgt is None:
                 report["unresolved_includes"].append((rel, inc))
                 continue
+            file_edges.append((rel, tgt))
             a, b = file_index[rel], file_index[tgt]
             if a != b:
                 w[(a, b)] += 1.0
@@ -222,4 +250,6 @@ def build_graph(root: str, use_libclang: bool = False, exclude_main: bool = True
     dg.file_defs, dg.report["multi_config_files"] = file_defs_from_compdb(compdb, root)  # type: ignore[attr-defined]
     dg.comps = comps  # type: ignore[attr-defined]
     dg.all_w = dict(w)  # type: ignore[attr-defined]
+    dg.file_edges = file_edges  # type: ignore[attr-defined]
+    dg.file_index = file_index  # type: ignore[attr-defined]
     return dg

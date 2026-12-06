@@ -1,0 +1,29 @@
+{
+  "project": "curl",
+  "n_components": 281,
+  "K": 5,
+  "stability_ari": 0.2595051413496173,
+  "cohesion": 0.46875,
+  "speedup_bound": 1.0,
+  "n_hubs": 39,
+  "unresolved_includes": 1,
+  "n_files": 486,
+  "n_sources": 237,
+  "rebuild_sbmmod": {
+    "original": 0.09847892899932281,
+    "partitioned": 0.07558472678022608,
+    "n_files": 486,
+    "n_sources": 237,
+    "n_public": 128
+  },
+  "n_dirs": 13,
+  "rebuild_directory": {
+    "original": 0.0967310233133018,
+    "partitioned": 0.07909474491752973,
+    "n_files": 495,
+    "n_sources": 237,
+    "n_public": 91
+  },
+  "rebuild_random_mean": 0.09287446533891289,
+  "rebuild_random_sd": 0.002123616208450819
+}

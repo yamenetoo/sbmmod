@@ -1,0 +1,29 @@
+{
+  "project": "spdlog",
+  "n_components": 114,
+  "K": 2,
+  "stability_ari": 1.0,
+  "cohesion": 1.0,
+  "speedup_bound": 1.722998109410258,
+  "n_hubs": 0,
+  "unresolved_includes": 0,
+  "n_files": 117,
+  "n_sources": 7,
+  "rebuild_sbmmod": {
+    "original": 0.010989010989010988,
+    "partitioned": 0.010989010989010988,
+    "n_files": 117,
+    "n_sources": 7,
+    "n_public": 0
+  },
+  "n_dirs": 3,
+  "rebuild_directory": {
+    "original": 0.010989010989010988,
+    "partitioned": 0.010989010989010988,
+    "n_files": 117,
+    "n_sources": 7,
+    "n_public": 5
+  },
+  "rebuild_random_mean": 0.01098901098901099,
+  "rebuild_random_sd": 1.734723475976807e-18
+}

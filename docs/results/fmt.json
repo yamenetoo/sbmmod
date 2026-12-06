@@ -1,0 +1,29 @@
+{
+  "project": "fmt",
+  "n_components": 16,
+  "K": 3,
+  "stability_ari": 0.6356169357288798,
+  "cohesion": 0.13043478260869565,
+  "speedup_bound": 1.0,
+  "n_hubs": 0,
+  "unresolved_includes": 0,
+  "n_files": 19,
+  "n_sources": 3,
+  "rebuild_sbmmod": {
+    "original": 0.14035087719298245,
+    "partitioned": 0.14035087719298245,
+    "n_files": 19,
+    "n_sources": 3,
+    "n_public": 7
+  },
+  "n_dirs": 2,
+  "rebuild_directory": {
+    "original": 0.14035087719298245,
+    "partitioned": 0.14035087719298245,
+    "n_files": 19,
+    "n_sources": 3,
+    "n_public": 3
+  },
+  "rebuild_random_mean": 0.13684210526315788,
+  "rebuild_random_sd": 0.007017543859649128
+}

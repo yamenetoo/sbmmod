@@ -1,0 +1,13 @@
+{
+  "project": "CLI11",
+  "n_components": 30,
+  "K": 2,
+  "stability_ari": 0.5175716013145292,
+  "cohesion": 0.7526881720430108,
+  "speedup_bound": 1.0,
+  "n_hubs": 0,
+  "unresolved_includes": 1,
+  "n_files": 30,
+  "n_sources": 0,
+  "rebuild": null
+}

@@ -1,0 +1,29 @@
+{
+  "project": "libgit2",
+  "n_components": 353,
+  "K": 9,
+  "stability_ari": 0.3636685695029056,
+  "cohesion": 0.4216374269005848,
+  "speedup_bound": 1.0,
+  "n_hubs": 16,
+  "unresolved_includes": 316,
+  "n_files": 493,
+  "n_sources": 211,
+  "rebuild_sbmmod": {
+    "original": 0.12189611912750066,
+    "partitioned": 0.1206079424742605,
+    "n_files": 493,
+    "n_sources": 211,
+    "n_public": 165
+  },
+  "n_dirs": 14,
+  "rebuild_directory": {
+    "original": 0.12021708610893879,
+    "partitioned": 0.11647649647140851,
+    "n_files": 503,
+    "n_sources": 211,
+    "n_public": 96
+  },
+  "rebuild_random_mean": 0.12109565512755194,
+  "rebuild_random_sd": 0.0005264400019511965
+}

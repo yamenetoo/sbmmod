@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sbmmod"
+version = "0.1.0"
+description = "Statistical (degree-corrected SBM) modularization of C++ projects with parallel-ready CMake generation"
+requires-python = ">=3.9"
+dependencies = ["numpy", "scipy", "networkx"]
+
+[project.optional-dependencies]
+clang = ["libclang"]
+dev = ["pytest"]
+
+[project.scripts]
+sbmmod = "sbmmod.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["sbmmod*"]

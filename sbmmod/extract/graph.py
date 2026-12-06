@@ -251,5 +251,6 @@ def build_graph(root: str, use_libclang: bool = False, exclude_main: bool = True
     dg.comps = comps  # type: ignore[attr-defined]
     dg.all_w = dict(w)  # type: ignore[attr-defined]
     dg.file_edges = file_edges  # type: ignore[attr-defined]
+    dg.compdb = compdb  # type: ignore[attr-defined]
     dg.file_index = file_index  # type: ignore[attr-defined]
     return dg

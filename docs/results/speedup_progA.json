@@ -1,0 +1,80 @@
+{
+ "project": "progA",
+ "cores": 2,
+ "run_cmd": [
+  "{build}/app"
+ ],
+ "n_candidates": 1,
+ "refused": [
+  {
+   "file": "src/main.cpp",
+   "function": "main",
+   "reason": "no two independent tasks"
+  },
+  {
+   "file": "src/work.cpp",
+   "function": "series",
+   "reason": "unsupported statement (for_stmt): for (int i = 0; i < n; ++i) { x = x * 636413622384"
+  },
+  {
+   "file": "src/work.cpp",
+   "function": "burn",
+   "reason": "unsupported statement (for_stmt): for (int r = 0; r < rounds; ++r) for (size_t i = 0"
+  },
+  {
+   "file": "src/work.cpp",
+   "function": "heavy_stat",
+   "reason": "no two independent tasks"
+  },
+  {
+   "file": "src/work.cpp",
+   "function": "other_stat",
+   "reason": "no two independent tasks"
+  },
+  {
+   "file": "src/work.cpp",
+   "function": "third_stat",
+   "reason": "no two independent tasks"
+  }
+ ],
+ "baseline_seconds": 0.589728832244873,
+ "baseline_rc": 0,
+ "ranking": [
+  {
+   "function": "analyse",
+   "file": "src/analysis.cpp",
+   "calls": 1,
+   "saving_s": 0.3614,
+   "tasks": {
+    "data": 9e-05,
+    "a": 0.27609,
+    "b": 0.31017,
+    "c": 0.13647,
+    "ret": 0.0
+   }
+  }
+ ],
+ "chosen": [
+  "analyse"
+ ],
+ "seq_runs": [
+  0.5779824256896973,
+  0.7595381736755371,
+  0.6733124256134033,
+  0.5169622898101807,
+  0.5913295745849609
+ ],
+ "par_runs": [
+  0.29695582389831543,
+  0.3788905143737793,
+  0.3440124988555908,
+  0.32740044593811035,
+  0.3359203338623047
+ ],
+ "seq_median": 0.5913295745849609,
+ "par_median": 0.3359203338623047,
+ "speedup": 1.7603268244766324,
+ "identical_output": true,
+ "parallel_tree": "/tmp/w2_progA/par",
+ "verdict": "ACCEPTED: 1.76x faster, identical output"
+}

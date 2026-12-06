@@ -1,0 +1,132 @@
+{
+ "project": "statpipe",
+ "cores": 2,
+ "run_cmd": [
+  "{build}/app"
+ ],
+ "n_candidates": 1,
+ "refused": [
+  {
+   "file": "src/bootrun.cpp",
+   "function": "bootstrap_se",
+   "reason": "unsupported statement (for_stmt): for (int b = 0; b < B; ++b) reps.push_back(boot_co"
+  },
+  {
+   "file": "src/ci.cpp",
+   "function": "std_errors",
+   "reason": "declaration with several variables: size_t B = reps.size(), p = reps[0].size();"
+  },
+  {
+   "file": "src/cvrun.cpp",
+   "function": "kfold_cv",
+   "reason": "unsupported statement (for_stmt): for (int rep = 0; rep < reps; ++rep) {     auto fo"
+  },
+  {
+   "file": "src/data.cpp",
+   "function": "make_data",
+   "reason": "unsupported statement (binary_operator): d.n = n"
+  },
+  {
+   "file": "src/diagnostics.cpp",
+   "function": "posterior_mean",
+   "reason": "unsupported statement (for_stmt): for (size_t t = burn; t < draws.size(); ++t, ++k) "
+  },
+  {
+   "file": "src/estimators.cpp",
+   "function": "boot_coefs",
+   "reason": "no two independent tasks"
+  },
+  {
+   "file": "src/folds.cpp",
+   "function": "assign_folds",
+   "reason": "unsupported statement (for_stmt): for (int i = 0; i < n; ++i) f[i] = i % k"
+  },
+  {
+   "file": "src/folds.cpp",
+   "function": "subset",
+   "reason": "unsupported statement (binary_operator): o.p = d.p"
+  },
+  {
+   "file": "src/linalg.cpp",
+   "function": "solve_spd",
+   "reason": "unsupported statement (for_stmt): for (int j = 0; j < p; ++j) {     double s = A[j *"
+  },
+  {
+   "file": "src/mcmcrun.cpp",
+   "function": "run_gibbs",
+   "reason": "declaration with several variables: std::vector<double> colsq(d.p, 0.0), b(d.p, 0.0), r(d.y);"
+  },
+  {
+   "file": "src/metrics.cpp",
+   "function": "rmse",
+   "reason": "unsupported statement (for_stmt): for (int i = 0; i < t.n; ++i) { double m = 0; for "
+  },
+  {
+   "file": "src/ols.cpp",
+   "function": "fit_ols",
+   "reason": "declaration with several variables: std::vector<double> A((size_t)p * p, 0.0), b(p, 0.0);"
+  },
+  {
+   "file": "src/priors.cpp",
+   "function": "default_prior",
+   "reason": "no two independent tasks"
+  },
+  {
+   "file": "src/report.cpp",
+   "function": "print_report",
+   "reason": "unsupported statement (for_stmt): for (size_t j = 0; j < beta.size() && j < 6; ++j) "
+  },
+  {
+   "file": "src/resample.cpp",
+   "function": "resample",
+   "reason": "unsupported statement (binary_operator): o.n = d.n"
+  },
+  {
+   "file": "src/sampler.cpp",
+   "function": "gibbs_sweep",
+   "reason": "unsupported statement (for_stmt): for (int j = 0; j < p; ++j) {     double dot = 0; "
+  }
+ ],
+ "baseline_seconds": 10.480331897735596,
+ "baseline_rc": 0,
+ "ranking": [
+  {
+   "function": "main",
+   "file": "src/main.cpp",
+   "calls": 1,
+   "saving_s": 5.2478,
+   "tasks": {
+    "ds": 0.00431,
+    "beta": 0.00273,
+    "se": 7.0654,
+    "post": 3.71888,
+    "cv": 1.52619,
+    "stmt5": 2e-05,
+    "ret": 0.0
+   }
+  }
+ ],
+ "chosen": [
+  "main"
+ ],
+ "seq_runs": [
+  9.393224477767944,
+  9.357529401779175,
+  9.402292728424072,
+  9.960678100585938,
+  9.9215567111969
+ ],
+ "par_runs": [
+  7.523982763290405,
+  7.3789355754852295,
+  6.661561727523804,
+  6.817049026489258,
+  7.180061101913452
+ ],
+ "seq_median": 9.402292728424072,
+ "par_median": 7.180061101913452,
+ "speedup": 1.309500378195724,
+ "identical_output": true,
+ "parallel_tree": "/tmp/w2_statpipe/par",
+ "verdict": "ACCEPTED: 1.31x faster, identical output"
+}

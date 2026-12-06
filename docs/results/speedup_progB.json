@@ -1,0 +1,31 @@
+{
+ "project": "progB",
+ "cores": 2,
+ "run_cmd": [
+  "{build}/app"
+ ],
+ "n_candidates": 0,
+ "refused": [
+  {
+   "file": "src/chain.cpp",
+   "function": "step1",
+   "reason": "unsupported statement (for_stmt): for (int i = 0; i < n; ++i) v[i] = std::sin(i * 0."
+  },
+  {
+   "file": "src/chain.cpp",
+   "function": "step2",
+   "reason": "unsupported statement (for_stmt): for (int r = 0; r < 600; ++r) for (size_t i = 1; i"
+  },
+  {
+   "file": "src/chain.cpp",
+   "function": "step3",
+   "reason": "unsupported statement (cxx_for_range_stmt): for (double x : v) s += x"
+  },
+  {
+   "file": "src/main.cpp",
+   "function": "main",
+   "reason": "no two independent tasks"
+  }
+ ],
+ "verdict": "no function has two independent tasks that can run concurrently; nothing to parallelise"
+}

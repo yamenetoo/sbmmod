@@ -112,6 +112,14 @@ Tried so far: `jbeder/yaml-cpp` (80 components, builds modular), `fmtlib/fmt` (1
 | `--restarts` | number of VEM restarts per K |
 | `--exe` | name of the executable used for the equivalence check |
 
+## Make a program run faster (`sbmmod speedup`)
+
+```bash
+sbmmod speedup path/to/project --work out --exe app
+```
+
+Finds independent work in *any* function (not only `main`), times it on a real run, rewrites a copy to run it concurrently, and keeps the change only if the output is identical and the measured speedup is at least 1.05x. Measured: 1.76x on a program with hidden parallelism inside a function, 1.3-1.75x on a statistical pipeline (2 cores), and a clear "nothing to parallelise" on a dependent chain. Details, limits and what it refuses: [docs/results/speedup.md](docs/results/speedup.md).
+
 ## How it works
 
 * **Graph.** Nodes are components. Edges come from `#include`, optionally from libclang symbol references.

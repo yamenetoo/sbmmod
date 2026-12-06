@@ -30,6 +30,8 @@ class Task:
     expr: str
     deps: list = field(default_factory=list)
     files: list = field(default_factory=list)      # source files of the functions it calls
+    calls: list = field(default_factory=list)      # names of the functions it calls
+    globals: list = field(default_factory=list)    # non-const namespace-scope variables it touches
     kind: str = "task"                              # task | stmt
     text: str = ""
     seconds: float = 0.0
@@ -62,41 +64,59 @@ def _args_for(root, compdb, main_rel):
 
 def _text(src, cur):
     e = cur.extent
-    return src[e.start.offset:e.end.offset]
+    t = src[e.start.offset:e.end.offset]
+    return t.decode("utf-8", "replace") if isinstance(t, bytes) else t
 
 
-def parse_main(root, main_rel, compdb=None):
+CONSOLE_RE = re.compile(r"\b(printf|fprintf|puts|putchar|std::cout|std::cerr|std::clog|perror|rand|srand|drand48|time|clock)\b")
+
+
+def _global_refs(stmt, K):
+    """Names of non-const namespace-scope variables a statement reads or writes."""
+    out = set()
+    for cur in stmt.walk_preorder():
+        if cur.kind == K.DECL_REF_EXPR:
+            r = cur.referenced
+            if r is not None and r.kind == K.VAR_DECL and r.semantic_parent is not None \
+                    and r.semantic_parent.kind in (K.TRANSLATION_UNIT, K.NAMESPACE) and not r.type.is_const_qualified():
+                out.add(r.spelling)
+    return out
+
+
+def parse_body(src, body, root, params=(), is_main=False):
+    """Tasks of a function body.  Raises NotParallelizable with the reason when the shape is unsupported."""
     from clang import cindex
     K = cindex.CursorKind
-    path = os.path.join(root, main_rel)
-    src = open(path, "rb").read().decode("utf-8", "replace")
-    args = ["-x", "c++"] + _args_for(root, compdb, main_rel)
-    tu = cindex.Index.create().parse(path, args=args)
-    main = next((c for c in tu.cursor.walk_preorder()
-                 if c.kind == K.FUNCTION_DECL and c.spelling == "main" and c.is_definition()), None)
-    if main is None:
-        raise NotParallelizable("no main() definition")
-    body = next((c for c in main.get_children() if c.kind == K.COMPOUND_STMT), None)
-    tasks, var_task, preamble_end = [], {}, main.extent.start.offset
-    for st in body.get_children():
+    tasks, var_task, known = [], {}, set(params)
+    ret_text = None
+    stmts = list(body.get_children())
+    for si, st in enumerate(stmts):
         if st.kind == K.DECL_STMT:
             decls = list(st.get_children())
             if len(decls) != 1 or decls[0].kind != K.VAR_DECL:
                 raise NotParallelizable("declaration with several variables: " + _text(src, st)[:60])
             vd = decls[0]
+            if vd.type.kind in (cindex.TypeKind.LVALUEREFERENCE, cindex.TypeKind.RVALUEREFERENCE):
+                raise NotParallelizable("reference variable: " + vd.spelling)
             init = [c for c in vd.get_children() if c.kind not in (K.TYPE_REF, K.NAMESPACE_REF, K.TEMPLATE_REF)]
             if not init:
                 raise NotParallelizable("variable without initialiser: " + vd.spelling)
             t = Task(len(tasks), vd.spelling, _text(src, init[-1]), text=_text(src, st))
         elif st.kind == K.RETURN_STMT:
-            continue
+            if si != len(stmts) - 1:
+                raise NotParallelizable("return before the end of the body")
+            if is_main:
+                continue
+            ch = list(st.get_children())
+            ret_text = _text(src, ch[0]) if ch else ""
+            t = Task(len(tasks), "ret", ret_text, kind="ret", text=_text(src, st))
         elif st.kind in (K.CALL_EXPR, K.UNEXPOSED_EXPR):
             t = Task(len(tasks), "stmt%d" % len(tasks), _text(src, st), kind="stmt", text=_text(src, st))
         else:
-            raise NotParallelizable("unsupported statement kind %s: %s" % (st.kind.name, _text(src, st)[:60]))
+            raise NotParallelizable("unsupported statement (%s): %s" % (st.kind.name.lower(), _text(src, st)[:50].replace("\n", " ")))
         used, written = set(), set()
         for cur in st.walk_preorder():
-            if cur.kind == K.DECL_REF_EXPR and cur.spelling in var_task:
+            if cur.kind == K.DECL_REF_EXPR and (cur.spelling in var_task or cur.spelling in known):
                 used.add(cur.spelling)
             if cur.kind == K.CALL_EXPR:
                 callee = cur.referenced
@@ -104,36 +124,54 @@ def parse_main(root, main_rel, compdb=None):
                     d = callee.get_definition() or callee
                     if d.location.file is not None:
                         t.files.append(os.path.relpath(os.path.normpath(d.location.file.name), root))
+                        t.calls.append(callee.spelling)
                     for a, p in zip(cur.get_arguments(), list(callee.get_arguments())):
                         ref = next((x for x in a.walk_preorder() if x.kind == K.DECL_REF_EXPR), None)
-                        if ref is None or ref.spelling not in var_task:
+                        if ref is None or not (ref.spelling in var_task or ref.spelling in known):
                             continue
                         pt = p.type
-                        if pt.kind == cindex.TypeKind.LVALUEREFERENCE and not pt.get_pointee().is_const_qualified():
+                        if pt.kind in (cindex.TypeKind.LVALUEREFERENCE, cindex.TypeKind.POINTER) and not pt.get_pointee().is_const_qualified():
                             written.add(ref.spelling)
-                        if pt.kind == cindex.TypeKind.POINTER and not pt.get_pointee().is_const_qualified():
-                            written.add(ref.spelling)
+            if cur.kind in (K.BINARY_OPERATOR, K.COMPOUND_ASSIGNMENT_OPERATOR) and cur.spelling in ("", "="):
+                pass
         if written:
-            raise NotParallelizable("call may modify local variable(s) %s in: %s" % (sorted(written), t.text[:60]))
-        t.deps = sorted({var_task[v] for v in used})
+            raise NotParallelizable("call may modify local variable(s) %s in: %s" % (sorted(written), t.text[:50].replace("\n", " ")))
+        t.globals = sorted(_global_refs(st, K))
+        t.deps = sorted({var_task[v] for v in used if v in var_task})
         t.files = sorted(set(t.files))
         if t.kind == "task":
             var_task[t.name] = t.idx
         tasks.append(t)
-    # a call statement (side effect) may not precede a task that needs ordering with it
     stmt_idx = [t.idx for t in tasks if t.kind == "stmt"]
     for t in tasks:
         if t.kind == "task" and any(s < t.idx for s in stmt_idx):
             raise NotParallelizable("side-effect statement before declaration '%s'" % t.name)
-    pre = src[:main.extent.start.offset]
-    return tasks, pre
+    return tasks
+
+
+def _tu(root, rel, compdb):
+    from clang import cindex
+    return cindex.Index.create().parse(os.path.join(root, rel), args=["-x", "c++"] + _args_for(root, compdb, rel))
+
+
+def parse_main(root, main_rel, compdb=None):
+    from clang import cindex
+    K = cindex.CursorKind
+    src = open(os.path.join(root, main_rel), "rb").read()
+    tu = _tu(root, main_rel, compdb)
+    main = next((c for c in tu.cursor.walk_preorder()
+                 if c.kind == K.FUNCTION_DECL and c.spelling == "main" and c.is_definition()), None)
+    if main is None:
+        raise NotParallelizable("no main() definition")
+    body = next((c for c in main.get_children() if c.kind == K.COMPOUND_STMT), None)
+    return parse_body(src, body, root, is_main=True), src[:main.extent.start.offset].decode('utf-8', 'replace')
 
 
 def chain_stateful(tasks, stateful_files):
-    """Serialise tasks that call stateful code: each depends on the previous such task."""
+    """Serialise tasks that call stateful code (or touch globals): each depends on the previous such task."""
     prev = None
     for t in tasks:
-        if t.kind == "task" and any(f in stateful_files for f in t.files):
+        if any(f in stateful_files for f in t.files) or t.globals:
             if prev is not None and prev not in t.deps:
                 t.deps = sorted(set(t.deps) | {prev})
             prev = t.idx

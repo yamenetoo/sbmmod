@@ -26,7 +26,21 @@ def main(argv=None):
         a.add_argument("--restarts", type=int, default=5); a.add_argument("--seed", type=int, default=0)
         a.add_argument("--libclang", action="store_true")
         a.add_argument("--exe", default="app")
+    sp = sub.add_parser("speedup", help="find independent work in any function, transform a copy, verify and measure")
+    sp.add_argument("root"); sp.add_argument("--work", default="sbmmod_speedup")
+    sp.add_argument("--exe", default="app", help="executable name inside the build directory")
+    sp.add_argument("--args", nargs="*", default=[], help="arguments passed to the program")
+    sp.add_argument("--reps", type=int, default=5); sp.add_argument("--min-gain", type=float, default=1.05)
     args = p.parse_args(argv)
+    if args.cmd == "speedup":
+        from .parallel import speedup
+        rep = speedup(args.root, args.work, ["{build}/" + args.exe, *args.args], reps=args.reps, min_gain=args.min_gain)
+        os.makedirs(args.work, exist_ok=True)
+        with open(os.path.join(args.work, "speedup_report.json"), "w") as fh:
+            fh.write(_jd(rep))
+        print(_jd({k: rep[k] for k in ("project", "cores", "n_candidates", "chosen", "seq_median", "par_median", "speedup",
+                                         "identical_output", "verdict") if k in rep}))
+        return 0
     if args.cmd == "fetch":
         print(_jd(fetch(args.repo, args.dest, args.ref)))
         return 0

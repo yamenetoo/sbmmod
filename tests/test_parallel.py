@@ -56,3 +56,44 @@ def test_parallel_driver_prints_same_report(tmp_path):
     import json
     rep = json.load(open(out / "parallel_report.json"))
     assert rep["identical_output"] is True
+
+
+PROG_A = {
+    "CMakeLists.txt": "cmake_minimum_required(VERSION 3.16)\nproject(a CXX)\nset(CMAKE_CXX_STANDARD 17)\nif(NOT CMAKE_BUILD_TYPE)\n set(CMAKE_BUILD_TYPE Release)\nendif()\nadd_executable(app src/main.cpp src/w.cpp src/an.cpp)\ntarget_include_directories(app PRIVATE src)\n",
+    "src/w.h": "#pragma once\n#include <vector>\nstd::vector<double> series(int n);\ndouble s1(const std::vector<double>& v, int r);\ndouble s2(const std::vector<double>& v, int r);\n",
+    "src/w.cpp": '#include "w.h"\n#include <cmath>\nstd::vector<double> series(int n) { std::vector<double> v; for (int i = 0; i < n; ++i) v.push_back(std::sin(i)); return v; }\nstatic double burn(const std::vector<double>& v, int r, double a) { double s = 0; for (int k = 0; k < r; ++k) for (double x : v) s += std::sin(x * a + k); return s; }\ndouble s1(const std::vector<double>& v, int r) { return burn(v, r, 1.1); }\ndouble s2(const std::vector<double>& v, int r) { return burn(v, r, 2.2); }\n',
+    "src/an.h": "#pragma once\ndouble analyse(int n, int r);\n",
+    "src/an.cpp": '#include "an.h"\n#include "w.h"\ndouble analyse(int n, int r) {\n  std::vector<double> d = series(n);\n  double a = s1(d, r);\n  double b = s2(d, r);\n  return a + b;\n}\n',
+    "src/main.cpp": '#include <cstdio>\n#include "an.h"\nint main() { double x = analyse(30000, 300); std::printf("%.6f\\n", x); return 0; }\n',
+}
+PROG_B = {
+    "CMakeLists.txt": "cmake_minimum_required(VERSION 3.16)\nproject(b CXX)\nset(CMAKE_CXX_STANDARD 17)\nadd_executable(app src/main.cpp src/c.cpp)\ntarget_include_directories(app PRIVATE src)\n",
+    "src/c.h": "#pragma once\n#include <vector>\nstd::vector<double> p1(int n);\nstd::vector<double> p2(const std::vector<double>& v);\ndouble p3(const std::vector<double>& v);\n",
+    "src/c.cpp": '#include "c.h"\nstd::vector<double> p1(int n) { return std::vector<double>(n, 1.0); }\nstd::vector<double> p2(const std::vector<double>& v) { return v; }\ndouble p3(const std::vector<double>& v) { return v.size(); }\n',
+    "src/main.cpp": '#include <cstdio>\n#include "c.h"\nint main() { auto a = p1(10); auto b = p2(a); auto c = p3(b); std::printf("%f\\n", c); return 0; }\n',
+}
+
+
+def _write(d, files):
+    for rel, txt in files.items():
+        p = d / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(txt)
+
+
+def test_speedup_finds_parallelism_inside_a_function(tmp_path):
+    if (os.cpu_count() or 1) < 2:
+        pytest.skip("needs two cores")
+    from sbmmod.parallel import speedup
+    _write(tmp_path / "a", PROG_A)
+    rep = speedup(str(tmp_path / "a"), str(tmp_path / "w"), ["{build}/app"], reps=3, log=lambda *_: None)
+    assert rep["n_candidates"] == 1 and rep["chosen"] == ["analyse"]
+    assert rep["identical_output"] is True
+    assert rep["speedup"] > 1.2, rep["verdict"]
+
+
+def test_speedup_says_no_when_work_is_a_chain(tmp_path):
+    from sbmmod.parallel import speedup
+    _write(tmp_path / "b", PROG_B)
+    rep = speedup(str(tmp_path / "b"), str(tmp_path / "w"), ["{build}/app"], reps=1, log=lambda *_: None)
+    assert rep["n_candidates"] == 0 and "nothing to parallelise" in rep["verdict"]

@@ -1,0 +1,236 @@
+{
+ "summary": {
+  "original": {
+   "mean_steps": 4.363636363636363,
+   "median_seconds": 8.77235722541809,
+   "n": 11
+  },
+  "sbmmod": {
+   "mean_steps": 0.45454545454545453,
+   "median_seconds": 0.016482114791870117,
+   "n": 11
+  },
+  "directory": {
+   "mean_steps": 0.45454545454545453,
+   "median_seconds": 0.015112161636352539,
+   "n": 11
+  },
+  "test": {
+   "steps_ratio": 1.0,
+   "time_ratio": 1.0906523625463438,
+   "p_steps": 1.0,
+   "p_time": 0.6376953125,
+   "success": false,
+   "rule": "success only if, against the directory layout, median rebuild time AND mean recompiled steps are both >= 10% lower with paired Wilcoxon p < 0.05"
+  },
+  "project": "fmt",
+  "n_edits": 11,
+  "stability_ari": 0.6356169357288798
+ },
+ "raw": {
+  "original": [
+   {
+    "file": "include/fmt/printf.h",
+    "steps": 1,
+    "seconds": 26.470183610916138,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/xchar.h",
+    "steps": 3,
+    "seconds": 33.35953974723816,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/enum.h",
+    "steps": 1,
+    "seconds": 1.1627740859985352,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/args.h",
+    "steps": 1,
+    "seconds": 2.583635091781616,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/compile.h",
+    "steps": 3,
+    "seconds": 8.77235722541809,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/format-inl.h",
+    "steps": 19,
+    "seconds": 48.154486894607544,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/fmt-c.h",
+    "steps": 2,
+    "seconds": 0.1990513801574707,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/ranges.h",
+    "steps": 9,
+    "seconds": 48.66778540611267,
+    "ok": true
+   },
+   {
+    "file": "src/format.cc",
+    "steps": 2,
+    "seconds": 5.077542066574097,
+    "ok": true
+   },
+   {
+    "file": "src/os.cc",
+    "steps": 6,
+    "seconds": 12.297845363616943,
+    "ok": true
+   },
+   {
+    "file": "src/fmt-c.cc",
+    "steps": 1,
+    "seconds": 0.20193743705749512,
+    "ok": true
+   }
+  ],
+  "sbmmod": [
+   {
+    "file": "include/fmt/printf.h",
+    "steps": 0,
+    "seconds": 0.015928983688354492,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/xchar.h",
+    "steps": 0,
+    "seconds": 0.013568878173828125,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/enum.h",
+    "steps": 0,
+    "seconds": 0.016482114791870117,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/args.h",
+    "steps": 0,
+    "seconds": 0.012573480606079102,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/compile.h",
+    "steps": 0,
+    "seconds": 0.012628555297851562,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/format-inl.h",
+    "steps": 1,
+    "seconds": 4.253754377365112,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/fmt-c.h",
+    "steps": 1,
+    "seconds": 0.15124058723449707,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/ranges.h",
+    "steps": 0,
+    "seconds": 0.014425516128540039,
+    "ok": true
+   },
+   {
+    "file": "src/format.cc",
+    "steps": 1,
+    "seconds": 4.514813661575317,
+    "ok": true
+   },
+   {
+    "file": "src/os.cc",
+    "steps": 1,
+    "seconds": 0.6620223522186279,
+    "ok": true
+   },
+   {
+    "file": "src/fmt-c.cc",
+    "steps": 1,
+    "seconds": 0.15132975578308105,
+    "ok": true
+   }
+  ],
+  "directory": [
+   {
+    "file": "include/fmt/printf.h",
+    "steps": 0,
+    "seconds": 0.015112161636352539,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/xchar.h",
+    "steps": 0,
+    "seconds": 0.013747930526733398,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/enum.h",
+    "steps": 0,
+    "seconds": 0.014106273651123047,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/args.h",
+    "steps": 0,
+    "seconds": 0.011635065078735352,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/compile.h",
+    "steps": 0,
+    "seconds": 0.011945009231567383,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/format-inl.h",
+    "steps": 1,
+    "seconds": 4.428955078125,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/fmt-c.h",
+    "steps": 1,
+    "seconds": 0.17141151428222656,
+    "ok": true
+   },
+   {
+    "file": "include/fmt/ranges.h",
+    "steps": 0,
+    "seconds": 0.014276981353759766,
+    "ok": true
+   },
+   {
+    "file": "src/format.cc",
+    "steps": 1,
+    "seconds": 4.280102014541626,
+    "ok": true
+   },
+   {
+    "file": "src/os.cc",
+    "steps": 1,
+    "seconds": 0.5743248462677002,
+    "ok": true
+   },
+   {
+    "file": "src/fmt-c.cc",
+    "steps": 1,
+    "seconds": 0.16844773292541504,
+    "ok": true
+   }
+  ]
+ }
+}

@@ -1,0 +1,326 @@
+{
+ "summary": {
+  "original": {
+   "mean_steps": 3.625,
+   "median_seconds": 1.1612685918807983,
+   "n": 16
+  },
+  "sbmmod": {
+   "mean_steps": 2.625,
+   "median_seconds": 1.0963658094406128,
+   "n": 16
+  },
+  "directory": {
+   "mean_steps": 2.625,
+   "median_seconds": 1.1557753086090088,
+   "n": 16
+  },
+  "test": {
+   "steps_ratio": 1.0,
+   "time_ratio": 0.9485977086325749,
+   "p_steps": 1.0,
+   "p_time": 0.129730224609375,
+   "success": false,
+   "rule": "success only if, against the directory layout, median rebuild time AND mean recompiled steps are both >= 10% lower with paired Wilcoxon p < 0.05"
+  },
+  "project": "yaml-cpp",
+  "n_edits": 16,
+  "stability_ari": 0.6146168092573263
+ },
+ "raw": {
+  "original": [
+   {
+    "file": "src/scantag.h",
+    "steps": 1,
+    "seconds": 1.1652336120605469,
+    "ok": true
+   },
+   {
+    "file": "include/yaml-cpp/node/detail/reverse_iterator.h",
+    "steps": 10,
+    "seconds": 4.549697399139404,
+    "ok": true
+   },
+   {
+    "file": "src/nodeevents.h",
+    "steps": 3,
+    "seconds": 1.1180074214935303,
+    "ok": true
+   },
+   {
+    "file": "src/singledocparser.h",
+    "steps": 2,
+    "seconds": 1.1873564720153809,
+    "ok": true
+   },
+   {
+    "file": "include/yaml-cpp/node/impl.h",
+    "steps": 7,
+    "seconds": 3.6637816429138184,
+    "ok": true
+   },
+   {
+    "file": "include/yaml-cpp/contrib/anchordict.h",
+    "steps": 2,
+    "seconds": 0.6746037006378174,
+    "ok": true
+   },
+   {
+    "file": "include/yaml-cpp/node/detail/impl.h",
+    "steps": 4,
+    "seconds": 2.199131965637207,
+    "ok": true
+   },
+   {
+    "file": "include/yaml-cpp/noexcept.h",
+    "steps": 21,
+    "seconds": 9.154752731323242,
+    "ok": true
+   },
+   {
+    "file": "src/node.cpp",
+    "steps": 1,
+    "seconds": 0.5811765193939209,
+    "ok": true
+   },
+   {
+    "file": "src/exp.cpp",
+    "steps": 1,
+    "seconds": 2.380951166152954,
+    "ok": true
+   },
+   {
+    "file": "src/scantag.cpp",
+    "steps": 1,
+    "seconds": 0.6316714286804199,
+    "ok": true
+   },
+   {
+    "file": "src/scantoken.cpp",
+    "steps": 1,
+    "seconds": 1.379453182220459,
+    "ok": true
+   },
+   {
+    "file": "src/emitterstate.cpp",
+    "steps": 1,
+    "seconds": 0.9547431468963623,
+    "ok": true
+   },
+   {
+    "file": "src/tag.cpp",
+    "steps": 1,
+    "seconds": 0.5877251625061035,
+    "ok": true
+   },
+   {
+    "file": "src/exceptions.cpp",
+    "steps": 1,
+    "seconds": 0.56496262550354,
+    "ok": true
+   },
+   {
+    "file": "src/nodeevents.cpp",
+    "steps": 1,
+    "seconds": 1.1573035717010498,
+    "ok": true
+   }
+  ],
+  "sbmmod": [
+   {
+    "file": "src/scantag.h",
+    "steps": 1,
+    "seconds": 1.233942985534668,
+    "ok": true
+   },
+   {
+    "file": "include/yaml-cpp/node/detail/reverse_iterator.h",
+    "steps": 6,
+    "seconds": 3.047236919403076,
+    "ok": true
+   },
+   {
+    "file": "src/nodeevents.h",
+    "steps": 3,
+    "seconds": 1.1093196868896484,
+    "ok": true
+   },
+   {
+    "file": "src/singledocparser.h",
+    "steps": 2,
+    "seconds": 1.0834119319915771,
+    "ok": true
+   },
+   {
+    "file": "include/yaml-cpp/node/impl.h",
+    "steps": 3,
+    "seconds": 1.7613401412963867,
+    "ok": true
+   },
+   {
+    "file": "include/yaml-cpp/contrib/anchordict.h",
+    "steps": 2,
+    "seconds": 0.6041309833526611,
+    "ok": true
+   },
+   {
+    "file": "include/yaml-cpp/node/detail/impl.h",
+    "steps": 0,
+    "seconds": 0.012555837631225586,
+    "ok": true
+   },
+   {
+    "file": "include/yaml-cpp/noexcept.h",
+    "steps": 17,
+    "seconds": 8.385037183761597,
+    "ok": true
+   },
+   {
+    "file": "src/node.cpp",
+    "steps": 1,
+    "seconds": 0.5380363464355469,
+    "ok": true
+   },
+   {
+    "file": "src/exp.cpp",
+    "steps": 1,
+    "seconds": 1.8714113235473633,
+    "ok": true
+   },
+   {
+    "file": "src/scantag.cpp",
+    "steps": 1,
+    "seconds": 0.5958545207977295,
+    "ok": true
+   },
+   {
+    "file": "src/scantoken.cpp",
+    "steps": 1,
+    "seconds": 1.3100755214691162,
+    "ok": true
+   },
+   {
+    "file": "src/emitterstate.cpp",
+    "steps": 1,
+    "seconds": 1.0526304244995117,
+    "ok": true
+   },
+   {
+    "file": "src/tag.cpp",
+    "steps": 1,
+    "seconds": 0.590630292892456,
+    "ok": true
+   },
+   {
+    "file": "src/exceptions.cpp",
+    "steps": 1,
+    "seconds": 0.4033620357513428,
+    "ok": true
+   },
+   {
+    "file": "src/nodeevents.cpp",
+    "steps": 1,
+    "seconds": 1.165679931640625,
+    "ok": true
+   }
+  ],
+  "directory": [
+   {
+    "file": "src/scantag.h",
+    "steps": 1,
+    "seconds": 1.293473482131958,
+    "ok": true
+   },
+   {
+    "file": "include/yaml-cpp/node/detail/reverse_iterator.h",
+    "steps": 6,
+    "seconds": 2.9970638751983643,
+    "ok": true
+   },
+   {
+    "file": "src/nodeevents.h",
+    "steps": 3,
+    "seconds": 1.220078945159912,
+    "ok": true
+   },
+   {
+    "file": "src/singledocparser.h",
+    "steps": 2,
+    "seconds": 1.1403355598449707,
+    "ok": true
+   },
+   {
+    "file": "include/yaml-cpp/node/impl.h",
+    "steps": 3,
+    "seconds": 1.829641580581665,
+    "ok": true
+   },
+   {
+    "file": "include/yaml-cpp/contrib/anchordict.h",
+    "steps": 2,
+    "seconds": 0.5083599090576172,
+    "ok": true
+   },
+   {
+    "file": "include/yaml-cpp/node/detail/impl.h",
+    "steps": 0,
+    "seconds": 0.013746261596679688,
+    "ok": true
+   },
+   {
+    "file": "include/yaml-cpp/noexcept.h",
+    "steps": 17,
+    "seconds": 9.086296796798706,
+    "ok": true
+   },
+   {
+    "file": "src/node.cpp",
+    "steps": 1,
+    "seconds": 0.410381555557251,
+    "ok": true
+   },
+   {
+    "file": "src/exp.cpp",
+    "steps": 1,
+    "seconds": 2.188330888748169,
+    "ok": true
+   },
+   {
+    "file": "src/scantag.cpp",
+    "steps": 1,
+    "seconds": 0.7315115928649902,
+    "ok": true
+   },
+   {
+    "file": "src/scantoken.cpp",
+    "steps": 1,
+    "seconds": 1.355513572692871,
+    "ok": true
+   },
+   {
+    "file": "src/emitterstate.cpp",
+    "steps": 1,
+    "seconds": 1.1583936214447021,
+    "ok": true
+   },
+   {
+    "file": "src/tag.cpp",
+    "steps": 1,
+    "seconds": 0.5273580551147461,
+    "ok": true
+   },
+   {
+    "file": "src/exceptions.cpp",
+    "steps": 1,
+    "seconds": 0.4482910633087158,
+    "ok": true
+   },
+   {
+    "file": "src/nodeevents.cpp",
+    "steps": 1,
+    "seconds": 1.1531569957733154,
+    "ok": true
+   }
+  ]
+ }
+}

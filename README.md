@@ -1,38 +1,188 @@
-# sbmmod — statistical modularization of C++ projects (v0.1, smoke-tested)
+<p align="center">
+  <img src="assets/logo.svg" alt="sbmmod" width="560">
+</p>
 
-Directed degree-corrected SBM (Poisson, variational EM) -> modules -> module DAG ->
-speedup bound -> generated CMake (one static library per module) -> build/run equivalence check.
+<p align="center">
+  <b>Find the modules hidden in a monolithic C++ codebase — statistically — and turn them into a dependency DAG with a parallelism bound.</b>
+</p>
 
-## Install & run (Linux / WSL)
-    pip install -e .            # numpy, scipy, networkx
-    pip install libclang        # optional: symbol-level edges (--libclang)
-    sbmmod fetch owner/repo ./src_repo            # git clone from GitHub (or local path)
-    sbmmod analyze ./src_repo --out out --libclang  # analysis.json + plan.json
-    sbmmod run ./src_repo --out out --exe app       # analyze + generate CMake + build both + compare
-    python examples/make_smoke_project.py /tmp/smoke_project   # synthetic project with ground truth
-    pytest -q
+<p align="center">
+  <img alt="status" src="https://img.shields.io/badge/status-alpha%20(v0.1)-orange">
+  <img alt="python" src="https://img.shields.io/badge/python-3.9%2B-blue">
+  <img alt="tests" src="https://img.shields.io/badge/tests-12%20passing-brightgreen">
+  <img alt="target" src="https://img.shields.io/badge/target-C%2B%2B%20%2B%20CMake-informational">
+</p>
 
-## What is implemented
-fetch (git) · extract (components, #include, libclang refs, auto compile_commands via cmake,
-generated-file/main detection, concurrency tags) · model (spectral init, DC-SBM VEM, BIC/ICL + parsimony,
-H/M scores, stability) · hub detection (shared files -> common module) · DAG-aware refinement ·
-module DAG (SCC merge, levels, critical path, work/span bound) · overlay CMake generation ·
-build + output-equivalence check · synthetic generator + ARI/NMI · 12 tests.
+---
 
-## NOT implemented (honest list)
-file moving / include rewriting / header splitting (generation is "overlay": sources stay in place) ·
-human-review gate and per-commit git rollback · function-level SBM for shared files ·
-runtime isolation of stateful modules · TSan/ASan runs · ctest integration · non-CMake build systems ·
-per-target compile flags (flags are merged globally).
+## What it does
 
-## Problems found by the smoke runs (see report)
-1. Posterior entropy H/M cannot flag shared files (a sink used by all modules is placed with H=0) -> hub detector added.
-2. Statistical partition can create module-level cycles -> merged -> speedup bound 1.0 -> greedy DAG-aware refinement added (partial).
-3. No compile_commands.json -> 628 unresolved includes on yaml-cpp -> auto cmake configure + suffix matching.
-4. Tests / third-party code / many main() pollute the graph -> default exclusions (heuristic).
-5. Generated CMake used header dirs instead of real -I dirs -> take -I/-D from compile_commands.
-6. libclang mode slow (31 s) and double-counted dependencies (K 3 -> 4) -> skip header subtrees, binary edge weights.
-7. Raw BIC/ICL over-selects K (0% correct at K=2 on synthetic data) -> parsimony rule (0.4%), tuned on synthetic data only.
-8. VEM ELBO non-monotone at larger K (up to 76 steps; soft normalisation approximation) -> counted and reported.
-9. Real project (yaml-cpp): stability ARI ~0.55-0.59, cohesion 0.33-0.58 -> partitions are uncertain on real code.
-10. No build-time gain: ninja already parallelises at file level; module-level bound was 1.0-1.27.
+`sbmmod` reads a C++ project (a GitHub URL or a local folder), builds a directed dependency graph between its
+*components* (`foo.h` + `foo.cpp`), and fits a **directed degree-corrected stochastic block model (DC-SBM)** to find
+modules. It then:
+
+1. flags **shared files** (used by many modules) and moves them to a `common` module,
+2. condenses the module graph into a **DAG** (cycles merged, levels, critical path),
+3. reports a **work/span speedup bound** — how much parallelism the structure can allow at best,
+4. generates a **modular CMake build** (one static library per module) and checks that it builds and
+   behaves like the original.
+
+Unlike heuristic clustering (Bunch, LIMBO, …), the partition comes from a probabilistic model, so every
+component gets a **posterior** — you see not only *where* a file was placed but *how sure* the model is.
+
+```mermaid
+flowchart LR
+    A[GitHub repo / folder] --> B[Extract graph<br/>#include · libclang · compile_commands]
+    B --> C[DC-SBM fit<br/>spectral init + variational EM]
+    C --> D[Select K<br/>ICL + parsimony]
+    D --> E[Shared-file detection<br/>hubs → common module]
+    E --> F[Module DAG<br/>SCC · levels · critical path]
+    F --> G[Speedup bound]
+    F --> H[Generate modular CMake]
+    H --> I[Build both · compare output]
+```
+
+## Install
+
+Linux or WSL (Windows Subsystem for Linux). Needs Python ≥ 3.9, `git`, `cmake`, and a C++ compiler (`ninja` is used when available).
+
+```bash
+git clone https://github.com/yamenetoo/sbmmod
+cd sbmmod
+pip install -e .            # numpy, scipy, networkx
+pip install libclang        # optional: symbol-level dependencies (--libclang)
+pytest -q                   # 12 tests
+```
+
+## Quick start
+
+```bash
+# 1. get a project (GitHub 'owner/repo', a full URL, or a local path)
+sbmmod fetch jbeder/yaml-cpp ./yaml-cpp
+
+# 2. analyse: writes out/analysis.json and out/plan.json
+sbmmod analyze ./yaml-cpp --out out --libclang --kmax 12
+
+# 3. analyse + generate modular CMake + build both versions + compare
+sbmmod run ./yaml-cpp --out out --exe app
+```
+
+A synthetic project with a **known ground truth** (3 clusters, a shared logger, an include cycle, a generated file)
+is included for trying the tool end to end:
+
+```bash
+python examples/make_smoke_project.py /tmp/smoke_project
+sbmmod run /tmp/smoke_project --out /tmp/out
+```
+
+### Outputs
+
+| File | Content |
+|---|---|
+| `out/analysis.json` | selected K, cohesion, stability (ARI), speedup bound, cycles, hubs, graph-extraction report |
+| `out/plan.json` | per component: module, posterior entropy `H`, margin `M`, `hub` / `shared_candidate` flags |
+| `out/modular/CMakeLists.txt` | generated modular build (sources are **not** moved) |
+| `out/verify.json` | build results and output-equivalence check |
+
+### Useful options
+
+| Option | Meaning |
+|---|---|
+| `--libclang` | add symbol-reference edges (more precise, slower) |
+| `--kmin / --kmax` | range of module counts to try (a warning flag is set if K lands on `kmax`) |
+| `--criterion icl|bic` | model-selection criterion |
+| `--restarts` | number of VEM restarts per K |
+| `--exe` | name of the executable used for the equivalence check |
+
+## How it works
+
+* **Graph.** Nodes are components. Edges come from `#include`, optionally from libclang symbol references.
+  `compile_commands.json` is used when present and generated with `cmake` otherwise. Generated files and `main()`
+  files are kept out of the partition; test and third-party folders are excluded by default.
+* **Model.** `A_ij ~ Poisson(θᵢ^out θⱼ^in ω_{zᵢ zⱼ})`. Spectral initialisation, then mean-field variational EM
+  with a closed-form M-step, `O(|E|K + nK²)` per iteration. The ELBO monotonicity is *tracked and reported*
+  because the soft degree normalisation is an approximation.
+* **K selection.** ICL/BIC with a **parsimony rule** (smallest K within 0.4 % of the best score), because
+  raw ICL/BIC was found to over-select K (see Findings).
+* **Shared files.** Posterior entropy cannot flag a sink that every module uses, so hubs are detected from the
+  spread of *incoming* edges across source modules and moved to a `common` module.
+* **DAG.** Strongly connected components are merged, a greedy refinement reduces back-edges within a likelihood
+  budget, and the bound is `total work / critical-path work`.
+
+## Findings from the first smoke runs
+
+Measured on the synthetic project and on [yaml-cpp](https://github.com/jbeder/yaml-cpp) (80 partitioned components).
+These are early results from one small project each — not a benchmark.
+
+| | Synthetic | yaml-cpp |
+|---|---|---|
+| Recovered K / true K | 3 / 3 | 3 (libclang) — no ground truth |
+| ARI vs. ground truth | ≈ 0.91 | n/a |
+| Run-to-run stability (ARI) | 0.92 | ≈ 0.54–0.59 |
+| Modular build succeeds | yes, output identical | yes (build-only check) |
+| Speedup bound | 1.00 | 1.0 – 1.27 |
+
+* On the synthetic data the model recovers the planted partition; on real code the partition is **much less stable**.
+* **No build-time gain was observed**: with `ninja`, compilation is already parallel at file level
+  (yaml-cpp: 20.6 s → 19.4 s with `-j1`, 10.9 s → 9.9 s with `-j2`; the two builds are not strictly like-for-like,
+  so this is not a measured speedup). Plausible benefits of modularization lie in incremental rebuilds, test
+  isolation and runtime task parallelism — none of which this version measures.
+* Raw ICL/BIC chose the wrong K most of the time on easy synthetic data; the parsimony tolerance fixed that on
+  the four settings tried, but it was tuned on the generator in this repo and needs validation on real projects.
+
+## Status
+
+**Implemented:** git fetch · graph extraction · DC-SBM VEM · K selection · stability · shared-file detection ·
+DAG-aware refinement · module DAG & speedup bound · overlay CMake generation · build and output comparison ·
+synthetic benchmark generator · ARI/NMI · tests.
+
+**Not implemented yet:**
+
+- moving files, rewriting includes, splitting headers (generation is currently *overlay*: sources stay in place)
+- human-review gate and per-commit Git rollback
+- function-level SBM for splitting shared files
+- isolation of stateful modules for runtime parallelism; TSan/ASan runs; `ctest` integration
+- build systems other than CMake; per-target compile flags (flags are currently merged globally)
+- a constraint that makes the *model itself* produce a DAG (today it is repaired after the fit)
+
+## Project layout
+
+```
+sbmmod/
+  fetch/      git clone / local copy
+  extract/    components, includes, libclang symbols, compile_commands, graph
+  model/      spectral init, DC-SBM VEM, K selection, uncertainty, stability, DAG refinement
+  classify/   concurrency tags, shared-file (hub) detection
+  dag/        SCC condensation, levels, critical path, speedup bound
+  generate/   modular CMake (overlay)
+  verify/     build, run, output comparison, coupling/cohesion
+  evalkit/    synthetic DC-SBM graphs, ARI / NMI
+  pipeline.py cli.py
+examples/make_smoke_project.py
+tests/
+assets/       logo
+```
+
+## Limitations to keep in mind
+
+* The dependency graph is only as good as its edges: `#include` over-approximates, and in libclang mode code that
+  lives inside headers is not attributed to the header's component.
+* `#ifdef`-dependent edges are analysed under one configuration (flagged in the report, not unioned).
+* Equivalence checking compares program output only; library-only projects get a build-only check.
+
+## Citation
+
+A paper describing the method is in preparation. Until it appears, please cite the repository:
+
+```
+@software{sbmmod,
+  author = {Al-Mohamad, Mohamad Yamen},
+  title  = {sbmmod: statistical modularization of C++ projects},
+  year   = {2026},
+  url    = {https://github.com/yamenetoo/sbmmod}
+}
+```
+
+## License
+
+No license has been chosen yet; until one is added, all rights are reserved by the author.

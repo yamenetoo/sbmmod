@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" role="img" aria-label="sbmmod">
+  <g transform="translate(0,0)">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L9 5 L0 9 z" fill="#CBD5E1"/>
+    </marker>
+  </defs>
+  <rect width="240" height="240" rx="48" fill="#0F172A"/>
+  <!-- module A -->
+  <rect x="26" y="28" width="86" height="66" rx="16" fill="#14B8A6" fill-opacity=".16" stroke="#2DD4BF" stroke-width="3"/>
+  <g stroke="#5EEAD4" stroke-width="2.5" stroke-linecap="round"><path d="M50 52 L74 46 M74 46 L92 68 M50 52 L62 76 M62 76 L92 68"/></g>
+  <g fill="#99F6E4"><circle cx="50" cy="52" r="6"/><circle cx="74" cy="46" r="6"/><circle cx="92" cy="68" r="6"/><circle cx="62" cy="76" r="6"/></g>
+  <!-- module B -->
+  <rect x="128" y="28" width="86" height="66" rx="16" fill="#F59E0B" fill-opacity=".16" stroke="#FBBF24" stroke-width="3"/>
+  <g stroke="#FCD34D" stroke-width="2.5" stroke-linecap="round"><path d="M152 50 L176 62 M176 62 L196 48 M176 62 L164 78 M152 50 L164 78"/></g>
+  <g fill="#FDE68A"><circle cx="152" cy="50" r="6"/><circle cx="176" cy="62" r="6"/><circle cx="196" cy="48" r="6"/><circle cx="164" cy="78" r="6"/></g>
+  <!-- module C -->
+  <rect x="77" y="124" width="86" height="48" rx="14" fill="#818CF8" fill-opacity=".18" stroke="#A5B4FC" stroke-width="3"/>
+  <g stroke="#C7D2FE" stroke-width="2.5" stroke-linecap="round"><path d="M101 148 L120 138 M120 138 L139 150 M101 148 L139 150"/></g>
+  <g fill="#E0E7FF"><circle cx="101" cy="148" r="6"/><circle cx="120" cy="138" r="6"/><circle cx="139" cy="150" r="6"/></g>
+  <!-- shared / common bar -->
+  <rect x="52" y="196" width="136" height="16" rx="8" fill="#F8FAFC" fill-opacity=".9"/>
+  <!-- DAG arrows (depends-on) -->
+  <g stroke="#CBD5E1" stroke-width="3" stroke-linecap="round" fill="none" marker-end="url(#ah)">
+    <path d="M72 98 L104 119"/>
+    <path d="M168 98 L136 119"/>
+    <path d="M120 176 L120 191"/>
+  </g>
+  </g>
+  <text x="270" y="128" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="92" font-weight="700" fill="#0F172A" letter-spacing="-2">sbm<tspan fill="#14B8A6">mod</tspan></text>
+  <text x="274" y="176" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="25" fill="#475569">statistical modularization for C++</text>
+</svg>

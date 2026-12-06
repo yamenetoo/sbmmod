@@ -79,6 +79,20 @@ sbmmod run /tmp/smoke_project --out /tmp/out
 
 `notebooks/sbmmod_smoke_colab.ipynb` runs the whole smoke example on Google Colab (Drive-backed, resumable) and saves tables, figures and the generated CMake to a Drive folder. For a private repo, add a Colab secret `GITHUB_TOKEN`.
 
+### Run it on any GitHub project
+
+```bash
+sbmmod fetch gabime/spdlog ./spdlog            # any public 'owner/repo' (or a local folder)
+sbmmod analyze ./spdlog --out out --libclang --kmax 12
+```
+
+In the Colab notebook set `GITHUB_PROJECT = 'owner/repo'` (cell 1). The tool needs a **CMake** project; it runs
+`cmake` once to get `compile_commands.json`, so projects whose configure step needs missing dependencies or git
+submodules (e.g. `leveldb` without googletest) end up with many unresolved includes — the report warns about it.
+
+Tried so far: `jbeder/yaml-cpp` (80 components, builds modular), `fmtlib/fmt` (19 components, builds modular),
+`gflags/gflags` (7 components — too small), `google/leveldb` (configure failed; 91 unresolved includes, stability ARI 0.17 — not usable).
+
 ### Outputs
 
 | File | Content |

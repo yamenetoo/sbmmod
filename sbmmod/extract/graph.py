@@ -104,6 +104,22 @@ def defs_from_compdb(compdb):
     return sorted(defs)
 
 
+def file_defs_from_compdb(compdb, root):
+    """rel source path -> list of -D flags from that file's own compile command (first entry wins)."""
+    out, multi = {}, set()
+    for e in compdb or []:
+        f = e["file"]
+        if not os.path.isabs(f):
+            f = os.path.join(e.get("directory", root), f)
+        rel = os.path.relpath(os.path.normpath(f), root)
+        cmd = e.get("command") or " ".join(e.get("arguments", []))
+        defs = sorted(set(re.findall(r"-D(\S+)", cmd)))
+        if rel in out and out[rel] != defs:
+            multi.add(rel)
+        out.setdefault(rel, defs)
+    return out, sorted(multi)
+
+
 def resolve_include(inc, from_rel, root, inc_dirs, file_index):
     cands = [os.path.normpath(os.path.join(os.path.dirname(from_rel), inc))]
     cands.append(os.path.normpath(inc))
@@ -138,8 +154,29 @@ def build_graph(root: str, use_libclang: bool = False, exclude_main: bool = True
         compdb, msg = generate_compdb(root)
         compdb_src = "generated" if compdb else f"failed: {msg[:200]}"
     inc_dirs = include_dirs_from_compdb(compdb, root)
+    not_built = []
+    if compdb:     # keep only sources that the real build compiles (drops e.g. C++20-module or option-guarded files)
+        compiled = set()
+        for e in compdb:
+            f = e["file"] if os.path.isabs(e["file"]) else os.path.join(e.get("directory", root), e["file"])
+            compiled.add(os.path.relpath(os.path.normpath(f), root))
+        for c in list(comps.values()):
+            keep = []
+            for f in c.files:
+                if os.path.splitext(f)[1].lower() in SRC_EXT and f not in compiled:
+                    not_built.append(f)
+                else:
+                    keep.append(f)
+            c.files = keep
+            if not keep:
+                del comps[c.id]
+            else:
+                c.header_only = not any(os.path.splitext(f)[1].lower() in SRC_EXT for f in keep)
+        gone = set(not_built)
+        files = [f for f in files if f not in gone]
+        file_index = {f: os.path.splitext(f)[0] for f in files}
     report = dict(n_files=len(files), n_components=len(comps), compdb=bool(compdb), compdb_source=compdb_src,
-                  unresolved_includes=[], generated=[], mains=[], config_dependent=[])
+                  unresolved_includes=[], not_built_sources=not_built, generated=[], mains=[], config_dependent=[])
     w = defaultdict(float)
     for rel in files:
         txt = _read(os.path.join(root, rel))
@@ -182,6 +219,7 @@ def build_graph(root: str, use_libclang: bool = False, exclude_main: bool = True
                   pruned_includes=[], state_links=[], hubs=[], report=report)
     dg.inc_dirs = inc_dirs  # type: ignore[attr-defined]
     dg.defs = defs_from_compdb(compdb)  # type: ignore[attr-defined]
+    dg.file_defs, dg.report["multi_config_files"] = file_defs_from_compdb(compdb, root)  # type: ignore[attr-defined]
     dg.comps = comps  # type: ignore[attr-defined]
     dg.all_w = dict(w)  # type: ignore[attr-defined]
     return dg

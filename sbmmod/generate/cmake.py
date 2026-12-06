@@ -29,12 +29,10 @@ def generate_overlay(dg, labels, dag, root, out_dir, project="modularized", exe_
     # all dirs containing headers become include dirs (robust against relative includes)
     hdr_dirs = sorted({os.path.dirname(f) for c in dg.comps.values() for f in c.files
                        if f.endswith((".h", ".hpp", ".hh", ".hxx"))} | {""})
-    defs = getattr(dg, "defs", [])
+    file_defs = getattr(dg, "file_defs", {})
     lines = [f"cmake_minimum_required(VERSION 3.16)", f"project({project} CXX)",
              f"set(CMAKE_CXX_STANDARD {std})", "set(CMAKE_CXX_STANDARD_REQUIRED ON)",
              "set(CMAKE_EXPORT_COMPILE_COMMANDS ON)", f'set(SRC_ROOT "{root}")', ""]
-    if defs:
-        lines.insert(-1, "add_compile_definitions(" + " ".join(defs) + ")")
     real = [d for d in getattr(dg, "inc_dirs", []) if d.startswith(root)]
     inc_list = [f'"{d}"' for d in real] + [f'"${{SRC_ROOT}}/{d}"' if d else '"${SRC_ROOT}"' for d in hdr_dirs]
     inc = " ".join(dict.fromkeys(inc_list))
@@ -74,6 +72,10 @@ def generate_overlay(dg, labels, dag, root, out_dir, project="modularized", exe_
         if libs:
             lines.append(f"target_link_libraries({name} PRIVATE " + " ".join(libs) + ")")
         exe_srcs.append(name)
+    # per-source compile definitions (each file keeps the -D flags of its own compile command)
+    for rel, defs in sorted(file_defs.items()):
+        if defs and os.path.exists(os.path.join(root, rel)):
+            lines.append(f'set_source_files_properties("${{SRC_ROOT}}/{rel}" PROPERTIES COMPILE_DEFINITIONS "' + ";".join(defs) + '")')
     with open(os.path.join(out_dir, "CMakeLists.txt"), "w") as f:
         f.write("\n".join(lines) + "\n")
     return dict(targets=tname, executables=exe_srcs, path=os.path.join(out_dir, "CMakeLists.txt"))

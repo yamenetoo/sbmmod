@@ -49,3 +49,23 @@ def test_modular_build_equivalent(smoke, tmp_path):
     rep = pipeline.verify(smoke, out)
     assert rep["orig_build"]["ok"] and rep["mod_build"]["ok"]
     assert rep["equivalence"]["equal"]
+
+
+def test_sources_not_in_real_build_are_dropped(tmp_path):
+    """A .cpp that the real build does not compile (option-guarded / C++20 module) must not enter the modular build."""
+    p = tmp_path / "proj"
+    (p / "src").mkdir(parents=True)
+    for n in ("a", "b", "c"):
+        (p / "src" / f"{n}.h").write_text(f"#pragma once\nint {n}_f();\n")
+        (p / "src" / f"{n}.cpp").write_text(f'#include "{n}.h"\nint {n}_f() {{ return 1; }}\n')
+    (p / "src" / "guarded.cpp").write_text("module;\nexport module guarded;\n")   # not compiled below
+    (p / "src" / "main.cpp").write_text('#include "a.h"\n#include "b.h"\n#include "c.h"\nint main() { return a_f()+b_f()+c_f()-3; }\n')
+    (p / "CMakeLists.txt").write_text("cmake_minimum_required(VERSION 3.16)\nproject(t CXX)\nset(CMAKE_CXX_STANDARD 17)\n"
+        "add_executable(app src/main.cpp src/a.cpp src/b.cpp src/c.cpp)\ntarget_include_directories(app PRIVATE src)\n")
+    res = pipeline.analyze(str(p), kmin=2, kmax=2, n_restarts=1)
+    assert res["dg"].report["not_built_sources"] == ["src/guarded.cpp"]
+    out = str(tmp_path / "mod")
+    pipeline.apply(res, str(p), out)
+    assert "guarded" not in open(os.path.join(out, "CMakeLists.txt")).read()
+    rep = pipeline.verify(str(p), out)
+    assert rep["mod_build"]["ok"]

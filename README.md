@@ -223,3 +223,11 @@ A paper describing the method is in preparation. Until it appears, please cite t
 ## License
 
 No license has been chosen yet; until one is added, all rights are reserved by the author.
+
+## Related source-code analysis tools
+
+- [cppdep](https://github.com/yamenetoo/cppdep) — Dependency graphs, Markov runtime models and modularization.
+- [CodeAnalyzer](https://github.com/yamenetoo/CodeAnalyzer) — C++ class scanning and timing experiments.
+- [AEMT-OSCP](https://github.com/yamenetoo/AEMT-OSCP) — Proposed evolutionary modularization architecture.
+
+If this software helps your research or teaching, consider starring the relevant repository and citing the applicable work.

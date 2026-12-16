@@ -49,7 +49,7 @@ Linux or WSL (Windows Subsystem for Linux). Needs Python ≥ 3.9, `git`, `cmake`
 ```bash
 git clone https://github.com/yamenetoo/sbmmod
 cd sbmmod
-pip install -e .            # numpy, scipy, networkx
+python -m pip install -e ".[dev]"  # runtime dependencies + pytest
 pip install libclang        # optional: symbol-level dependencies (--libclang)
 pytest -q                   # 12 tests
 ```
@@ -77,7 +77,9 @@ sbmmod run /tmp/smoke_project --out /tmp/out
 
 ### Colab
 
-`notebooks/sbmmod_smoke_colab.ipynb` runs the whole smoke example on Google Colab (Drive-backed, resumable) and saves tables, figures and the generated CMake to a Drive folder. For a private repo, add a Colab secret `GITHUB_TOKEN`.
+[Open the smoke example in Colab](https://colab.research.google.com/github/yamenetoo/sbmmod/blob/main/notebooks/sbmmod_smoke_colab.ipynb).
+
+[`notebooks/sbmmod_smoke_colab.ipynb`](notebooks/sbmmod_smoke_colab.ipynb) runs the whole smoke example on Google Colab (Drive-backed, resumable) and saves tables, figures and the generated CMake to a Drive folder. For a private repo, add a Colab secret `GITHUB_TOKEN`.
 
 ### Run it on any GitHub project
 
@@ -119,6 +121,15 @@ sbmmod speedup path/to/project --work out --exe app
 ```
 
 Finds independent work in *any* function (not only `main`), times it on a real run, rewrites a copy to run it concurrently, and keeps the change only if the output is identical and the measured speedup is at least 1.05x. Measured: 1.76x on a program with hidden parallelism inside a function, 1.3-1.75x on a statistical pipeline (2 cores), and a clear "nothing to parallelise" on a dependent chain. Details, limits and what it refuses: [docs/results/speedup.md](docs/results/speedup.md).
+
+## Explore the benchmark evidence
+
+- [Benchmark results and interpretation](docs/results/README.md)
+- [Incremental build measurements](docs/results/incremental.md)
+- [Parallel execution experiments](docs/results/parallel.md)
+- [Measured speedup experiments](docs/results/speedup.md)
+
+The structural speedup bound is not a measured runtime improvement. Review the build and output checks before adopting generated changes.
 
 ## How it works
 
